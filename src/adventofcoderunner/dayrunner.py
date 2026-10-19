@@ -40,7 +40,23 @@ class InputFile():
     self.process_p2 = process_p2
 
   def next_line(self) -> str:
-    '''One single line from the input stream. Does not include line termination characters.'''
+    '''
+    One single line from the input stream. Does not include line termination characters.
+
+    For example, the file
+
+    ```
+    one
+    two
+    three
+
+    four
+    five
+    six
+    ```
+
+    returns `'one'` and moves the cursor to `two`.
+    '''
     return self.stream.readline().rstrip('\r\n')
 
   def lines_until_empty(self) -> Iterable[str]:
@@ -48,6 +64,20 @@ class InputFile():
     Iterable of all remaining lines until an empty line is reached. Does not include line
     termination characters, nor the empty line on the end. The pointer is placed at the start of
     the line after the empty line.
+
+    For example, the file
+
+    ```
+    one
+    two
+    three
+
+    four
+    five
+    six
+    ```
+
+    returns `['one', 'two', 'three']` and moves the cursor to `four`.
     '''
     while True:
       line = self.stream.readline().rstrip('\r\n')
@@ -59,6 +89,20 @@ class InputFile():
   def all_lines(self) -> Iterable[str]:
     '''
     Iterable of all remaining lines. If the file ends with an empty line, that line is skipped.
+
+    For example, the file
+
+    ```
+    one
+    two
+    three
+
+    four
+    five
+    six
+    ```
+
+    returns `['one', 'two', 'three', '', 'four', 'five', 'six']` and moves the cursor to the end.
     '''
     while True:
       line = self.stream.readline()
@@ -71,6 +115,20 @@ class InputFile():
     '''
     All content up to, but not including, the next empty line. The pointer is placed at the start
     of the next line after the empty line.
+
+    For example, the file
+
+    ```
+    one
+    two
+    three
+
+    four
+    five
+    six
+    ```
+
+    returns `'one\\ntwo\\nthree'` and moves the cursor to `four`.
     '''
     output = ''
     while True:
@@ -83,6 +141,20 @@ class InputFile():
   def all_remaining_content(self) -> str:
     '''
     All remaining content in the file. If the file ends with an empty line, it is stripped.
+
+    For example, the file
+
+    ```
+    one
+    two
+    three
+
+    four
+    five
+    six
+    ```
+
+    returns `'one\\ntwo\\nthree\\n\\nfour\\nfive\\nsix'` and moves the cursor to the end.
     '''
     return self.stream.read().rstrip('\r\n')
 
@@ -90,6 +162,20 @@ class InputFile():
     '''
     Iterator over remaining blocks of content. A "block" is one or more non-blank lines of content
     followed by either EOF or a blank line (which is not included in the block).
+
+    For example, the file
+
+    ```
+    one
+    two
+    three
+
+    four
+    five
+    six
+    ```
+
+    returns `['one\\ntwo\\nthree', 'four\\nfive\\nsix']` and moves the cursor to the end.
     '''
     while True:
       block = self.content_until_empty()
@@ -103,6 +189,20 @@ class InputFile():
     Iterator over remaining blocks of content, where each block is presented as a list of lines. A
     "block" is one or more non-blank lines of content followed by either EOF or a blank line (which
     is not included in the block).
+
+    For example, the file
+
+    ```
+    one
+    two
+    three
+
+    four
+    five
+    six
+    ```
+
+    returns `[['one', 'two', 'three'], ['four', 'five', 'six']]` and moves the cursor to the end.
     '''
     while True:
       block = list(self.lines_until_empty())
